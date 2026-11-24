@@ -1612,7 +1612,7 @@ class WidthVisitor final : public VNVisitor {
             // However, if the lsb<0 we may go negative, so need more bits!
             if (fromlsb < 0) frommsb += -fromlsb;
             nodep->dtypeFrom(adtypep->subDTypep());  // Need to strip off array reference
-            const int selwidth = V3Number::log2b(frommsb + 1 - 1) + 1;  // Width to address a bit
+            const int selwidth = adtypep->indexWidth();  // Width to address a bit
             AstNodeDType* const selwidthDTypep = nodep->findBitOrLogicDType(
                 selwidth, selwidth, nodep->bitp()->dtypep()->numeric(),
                 nodep->bitp()->isFourstateOrNoDtype());
@@ -1651,8 +1651,11 @@ class WidthVisitor final : public VNVisitor {
                         }
                     }
                 }
-                widthCheckSized(nodep, "Extract Range", nodep->bitp(), selwidthDTypep, EXTEND_EXP,
-                                false /*NOWARN*/);
+                // A wider index is kept for V3Unknown's bounds check, which then narrows it
+                if (nodep->bitp()->width() < selwidth) {
+                    widthCheckSized(nodep, "Extract Range", nodep->bitp(), selwidthDTypep,
+                                    EXTEND_EXP, false /*NOWARN*/);
+                }
             }
         }
     }
